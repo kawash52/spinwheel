@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Spin & Win Bonus</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: radial-gradient(circle at top, #1e293b, #020617);
+      color: #fff;
+      margin: 0;
+      text-align: center;
+    }
+
+    h1 { margin-bottom: 6px; color: #facc15; }
+    p { margin-top: 0; }
+
+    .countdown {
+      margin: 10px 0 15px;
+      font-weight: bold;
+      color: #22c55e;
+    }
+
+    .wheel-container {
+      position: relative;
+      width: 330px;
+      height: 330px;
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 10px solid #facc15;
+      background: conic-gradient(
+        #22c55e 0deg 36deg,
+        #4ade80 36deg 72deg,
+        #38bdf8 72deg 108deg,
+        #60a5fa 108deg 144deg,
+        #facc15 144deg 180deg,
+        #f59e0b 180deg 216deg,
+        #fb7185 216deg 252deg,
+        #ef4444 252deg 288deg,
+        #c084fc 288deg 324deg,
+        #a855f7 324deg 360deg
+      );
+      transition: transform 4s cubic-bezier(0.17, 0.67, 0.14, 0.99);
+      box-shadow: 0 0 25px rgba(250, 204, 21, 0.7);
+    }
+
+    .pointer {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-bottom: 28px solid #facc15;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 32px;
+      font-size: 16px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(135deg, #22c55e, #facc15);
+      color: #000;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:disabled {
+      background: #64748b;
+      cursor: not-allowed;
+    }
+
+    .result {
+      margin-top: 18px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #facc15;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Spin the Bonus Wheel 🎉</h1>
+  <div class="countdown" id="countdown">⏳ Offer expires in 02:00:00</div>
+  <p>One spin only. Reveal your bonus now!</p>
+
+  <div class="wheel-container">
+    <div class="pointer"></div>
+    <div id="wheel" class="wheel"></div>
+  </div>
+
+  <button id="spinBtn">SPIN NOW</button>
+  <div id="result" class="result"></div>
+
+  <!-- Sound Effects -->
+  <audio id="spinSound" src="https://actions.google.com/sounds/v1/foley/metal_clang.ogg"></audio>
+  <audio id="winSound" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+
+  <script>
+    const wheel = document.getElementById('wheel');
+    const spinBtn = document.getElementById('spinBtn');
+    const result = document.getElementById('result');
+    const spinSound = document.getElementById('spinSound');
+    const winSound = document.getElementById('winSound');
+
+    // ================================
+    // CONTROLLED RESULT
+    // 4 = 50% bonus | 9 = 100% bonus
+    // ================================
+    const winningSection = 4; // CHANGE TO 9 FOR 100%
+
+    const prizes = [
+      '10% Bonus', '20% Bonus', '30% Bonus', '40% Bonus',
+      '50% Bonus', '60% Bonus', '70% Bonus', '80% Bonus',
+      '90% Bonus', '100% Bonus'
+    ];
+
+    const sectionDegree = 360 / prizes.length;
+
+    // One spin only (per browser)
+    if (localStorage.getItem('spinUsed')) {
+      spinBtn.disabled = true;
+      result.textContent = 'This spin has already been used.';
+    }
+
+    spinBtn.addEventListener('click', () => {
+      spinBtn.disabled = true;
+      localStorage.setItem('spinUsed', 'true');
+      result.textContent = '';
+
+      spinSound.play();
+
+      const spins = 5;
+      const stopDegree = spins * 360 + (winningSection * sectionDegree) + sectionDegree / 2;
+      wheel.style.transform = `rotate(${stopDegree}deg)`;
+
+      setTimeout(() => {
+        spinSound.pause();
+        winSound.play();
+        const bonusValue = prizes[winningSection];
+        result.textContent = `Congratulations! You have won ${bonusValue}. Deposit now and claim it.`;
+      }, 4200);
+    });
+
+    // Countdown Timer (2 Hours)
+    let timeLeft = 2 * 60 * 60; // seconds
+    const countdownEl = document.getElementById('countdown');
+
+    setInterval(() => {
+      if (timeLeft <= 0) return;
+      timeLeft--;
+      const h = String(Math.floor(timeLeft / 3600)).padStart(2, '0');
+      const m = String(Math.floor((timeLeft % 3600) / 60)).padStart(2, '0');
+      const s = String(timeLeft % 60).padStart(2, '0');
+      countdownEl.textContent = `⏳ Offer expires in ${h}:${m}:${s}`;
+    }, 1000);
+  </script>
+
+</body>
+</html>
